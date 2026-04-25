@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barber Booking MVP Preview</title>
+  <style>
+    :root{
+      --bg:#0f1114;
+      --panel:#171a1f;
+      --panel-2:#1d2127;
+      --text:#f5f7fa;
+      --muted:#9aa3ae;
+      --gold:#d4af37;
+      --gold-2:#8f6b27;
+      --success:#50b27d;
+      --danger:#e57373;
+      --blue:#5aa0d6;
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:linear-gradient(180deg,#13161a,#0b0c0f);
+      color:var(--text);
+    }
+    .app{
+      max-width:430px;
+      margin:0 auto;
+      min-height:100vh;
+      background:transparent;
+      padding:16px 16px 90px;
+    }
+    .topbar,.card,.slot,.barber,.nav button,.action,.input,.pill,.tab{
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .topbar,.card,.sheet{
+      background:rgba(23,26,31,.95);
+      backdrop-filter:blur(10px);
+      border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 16px;
+      position:sticky;
+      top:12px;
+      z-index:10;
+      margin-bottom:16px;
+    }
+    .brand h1{
+      margin:0;
+      font-size:22px;
+      font-weight:800;
+      color:var(--gold);
+    }
+    .brand p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button,select,input{
+      font:inherit;
+    }
+    .pill,.tab,.nav button,.action,.mini{
+      background:var(--panel-2);
+      color:var(--text);
+      border-radius:16px;
+      padding:10px 14px;
+      cursor:pointer;
+    }
+    .pill.active,.tab.active,.nav button.active,.slot.active,.barber.active,.action.primary{
+      background:var(--gold);
+      color:#111;
+      border-color:transparent;
+      font-weight:800;
+    }
+    .hero{
+      padding:22px;
+      background:
+        radial-gradient(circle at top right, rgba(212,175,55,.18), transparent 35%),
+        linear-gradient(180deg,#171a1f,#121419);
+      margin-bottom:16px;
+    }
+    .hero h2{
+      margin:0 0 10px;
+      font-size:30px;
+      line-height:1.05;
+    }
+    .hero p{margin:0;color:var(--muted)}
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin:18px 2px 10px;
+      font-size:18px;
+      font-weight:800;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      overflow:auto;
+      padding-bottom:4px;
+    }
+    .barber,.slot,.date-card,.booking{
+      background:var(--panel);
+      border-radius:20px;
+    }
+    .barber{
+      min-width:150px;
+      padding:16px;
+      cursor:pointer;
+    }
+    .barber small,.hint,.muted,.booking p,.date-card small{color:var(--muted)}
+    .date-card{
+      min-width:84px;
+      text-align:center;
+      padding:14px 10px;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .date-card.active{
+      background:var(--gold);
+      color:#111;
+      font-weight:800;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+    .slot{
+      padding:16px 8px;
+      text-align:center;
+      cursor:pointer;
+    }
+    .slot.disabled{
+      opacity:.38;
+      cursor:not-allowed;
+      background:#262a31;
+    }
+    .card{padding:18px;margin-bottom:14px}
+    .input{
+      width:100%;
+      padding:14px 16px;
+      margin-bottom:10px;
+      outline:none;
+    }
+    .action{
+      width:100%;
+      padding:14px 16px;
+      margin-top:8px;
+      font-weight:700;
+    }
+    .tabs{display:flex;gap:8px;margin-bottom:14px}
+    .screen{display:none}
+    .screen.active{display:block}
+    .booking{
+      padding:16px;
+      margin-bottom:12px;
+    }
+    .booking h4,.booking p{margin:0 0 6px}
+    .badge{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      background:rgba(80,178,125,.14);
+      color:var(--success);
+    }
+    .badge.pending{background:rgba(90,160,214,.14);color:var(--blue)}
+    .badge.cancelled{background:rgba(229,115,115,.14);color:var(--danger)}
+    .nav{
+      position:fixed;
+      bottom:12px;
+      left:50%;
+      transform:translateX(-50%);
+      width:min(430px,calc(100vw - 24px));
+      display:flex;
+      gap:8px;
+      padding:10px;
+      background:rgba(23,26,31,.92);
+      backdrop-filter:blur(10px);
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .nav button{flex:1}
+    .sheet{
+      padding:18px;
+      margin-top:16px;
+    }
+    .metrics{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .metric{
+      background:var(--panel-2);
+      border-radius:18px;
+      padding:14px;
+    }
+    .metric strong{
+      display:block;
+      font-size:28px;
+      color:var(--gold);
+      margin-top:6px;
+    }
+    .hidden{display:none}
+    .warning{
+      background:rgba(229,115,115,.12);
+      color:#ffd6d6;
+      border-radius:18px;
+      padding:14px;
+      margin-top:12px;
+      border:1px solid rgba(229,115,115,.18);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1 id="brandTitle">أتيلية الحلاقة</h1>
+        <p id="brandSubtitle">معاينة تفاعلية سريعة</p>
+      </div>
+      <div class="controls">
+        <button class="pill active" id="langToggle">AR</button>
+        <button class="pill active" data-role-switch="user">User</button>
+        <button class="pill" data-role-switch="admin">Admin</button>
+      </div>
+    </div>
+
+    <section id="authScreen" class="screen active">
+      <div class="card hero">
+        <h2 id="authTitle">حجز أنيق وتجربة سريعة</h2>
+        <p id="authText">هذه معاينة قابلة للنقر لاختبار الواجهة والرحلة الأساسية.</p>
+      </div>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" data-auth-tab="login" id="loginTab">تسجيل الدخول</button>
+          <button class="tab" data-auth-tab="signup" id="signupTab">إنشاء حساب</button>
+        </div>
+        <div id="loginPanel">
+          <input class="input" id="loginEmail" value="client@example.com">
+          <input class="input" id="loginPassword" value="12345678" type="password">
+          <button class="action primary" id="loginBtn">دخول للمعاينة</button>
+        </div>
+        <div id="signupPanel" class="hidden">
+          <input class="input" id="signupName" value="محمد أحمد">
+          <input class="input" id="signupEmail" value="new@example.com">
+          <input class="input" id="signupPassword" value="12345678" type="password">
+          <button class="action primary" id="signupBtn">إنشاء حساب معاينة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="userScreen" class="screen">
+      <div class="card hero">
+        <h2 id="homeTitle">اختر الحلاق ثم الموعد</h2>
+        <p id="homeText">التدفق المطلوب: حلاق → تاريخ → فترة → تأكيد.</p>
+      </div>
+
+      <div class="section-title"><span id="barberTitle">اختر الحلاق</span></div>
+      <div class="row" id="barberList"></div>
+
+      <div class="section-title"><span id="dateTitle">اختر التاريخ</span></div>
+      <div class="row" id="dateList"></div>
+
+      <div class="section-title"><span id="slotTitle">الفترات المتاحة</span></div>
+      <div class="grid" id="slotGrid"></div>
+
+      <div class="sheet" id="confirmCard">
+        <div class="hint" id="confirmHint">ملخص الحجز</div>
+        <h3 id="confirmSummary" style="margin:8px 0 12px">اختر حلاقًا وفترة أولًا</h3>
+        <button class="action primary" id="confirmBookingBtn" disabled>تأكيد الحجز</button>
+      </div>
+
+      <div class="section-title"><span id="myBookingsTitle">حجوزاتي</span></div>
+      <div id="myBookingsList"></div>
+    </section>
+
+    <section id="adminScreen" class="screen">
+      <div class="card hero">
+        <h2 id="adminTitle">لوحة الحلاق / المدير</h2>
+        <p id="adminText">معاينة للإدارة، ساعات العمل، الفترات، والحجوزات.</p>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><span id="metric1Label">حجوزات اليوم</span><strong id="metricBookings">3</strong></div>
+        <div class="metric"><span id="metric2Label">الفترات المتاحة</span><strong id="metricSlots">5</strong></div>
+      </div>
+
+      <div class="section-title"><span id="adminBarberProfileTitle">ملف الحلاق</span></div>
+      <div class="row" id="adminBarberList"></div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span id="workingHoursTitle">ساعات العمل</span></div>
+        <div id="workingHoursList"></div>
+        <button class="action" id="regenBtn">Regenerate Slots</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span id="manageSlotsTitle">إدارة الفترات</span></div>
+        <div id="adminSlotList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span id="allBookingsTitle">كل الحجوزات</span></div>
+        <div id="adminBookingsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="nav hidden" id="userNav">
+    <button class="active" id="navHome">Home</button>
+    <button id="navBookings">Bookings</button>
+    <button id="navLogout">Logout</button>
+  </div>
+
+  <script>
+    const i18n = {
+      ar: {
+        dir: 'rtl', title: 'أتيلية الحلاقة', subtitle: 'معاينة تفاعلية سريعة',
+        authTitle: 'حجز أنيق وتجربة سريعة', authText: 'هذه معاينة قابلة للنقر لاختبار الواجهة والرحلة الأساسية.',
+        login: 'تسجيل الدخول', signup: 'إنشاء حساب', previewLogin: 'دخول للمعاينة', previewSignup: 'إنشاء حساب معاينة',
+        homeTitle: 'اختر الحلاق ثم الموعد', homeText: 'التدفق المطلوب: حلاق → تاريخ → فترة → تأكيد.',
+        barberTitle: 'اختر الحلاق', dateTitle: 'اختر التاريخ', slotTitle: 'الفترات المتاحة', confirmHint: 'ملخص الحجز',
+        chooseFirst: 'اختر حلاقًا وفترة أولًا', confirm: 'تأكيد الحجز', myBookings: 'حجوزاتي',
+        booked: 'تم الحجز بنجاح', adminTitle: 'لوحة الحلاق / المدير', adminText: 'معاينة للإدارة، ساعات العمل، الفترات، والحجوزات.',
+        workingHours: 'ساعات العمل', manageSlots: 'إدارة الفترات', allBookings: 'كل الحجوزات',
+        bookingsToday: 'حجوزات اليوم', slotsToday: 'الفترات المتاحة',
+        regenerate: 'إعادة توليد الفترات', home: 'الرئيسية', bookings: 'الحجوزات', logout: 'خروج',
+        confirmed: 'مؤكد', pending: 'قيد المعالجة', cancelled: 'ملغي',
+        enabled: 'متاح', disabled: 'محجوز', adminBarberProfileTitle: 'ملف الحلاق',
+        onePerDay: 'يمكنك حجز موعد واحد نشط فقط في اليوم نفسه.'
+      },
+      en: {
+        dir: 'ltr', title: 'Modern Atelier', subtitle: 'Interactive quick preview',
+        authTitle: 'Premium booking, fast flow', authText: 'This is a clickable preview to test the main MVP experience.',
+        login: 'Login', signup: 'Sign Up', previewLogin: 'Enter Preview', previewSignup: 'Create Preview Account',
+        homeTitle: 'Choose barber then time', homeText: 'Required flow: barber -> date -> slot -> confirm.',
+        barberTitle: 'Select Barber', dateTitle: 'Select Date', slotTitle: 'Available Slots', confirmHint: 'Booking Summary',
+        chooseFirst: 'Choose a barber and slot first', confirm: 'Confirm Booking', myBookings: 'My Bookings',
+        booked: 'Booking confirmed', adminTitle: 'Barber / Admin Dashboard', adminText: 'Preview of admin, hours, slots, and bookings.',
+        workingHours: 'Working Hours', manageSlots: 'Manage Slots', allBookings: 'All Bookings',
+        bookingsToday: 'Today Bookings', slotsToday: 'Available Slots',
+        regenerate: 'Regenerate Slots', home: 'Home', bookings: 'Bookings', logout: 'Logout',
+        confirmed: 'Confirmed', pending: 'Pending', cancelled: 'Cancelled',
+        enabled: 'Available', disabled: 'Booked', adminBarberProfileTitle: 'Barber Profile',
+        onePerDay: 'You can only keep one active booking on the same day.'
+      }
+    };
+
+    const state = {
+      lang: 'ar',
+      mode: 'auth',
+      role: 'user',
+      authTab: 'login',
+      selectedBarber: 'b1',
+      selectedDate: 0,
+      selectedSlot: null,
+      barbers: [
+        {id:'b1', nameAr:'أحمد', nameEn:'Ahmed', titleAr:'حلاق أول', titleEn:'Senior Barber'},
+        {id:'b2', nameAr:'خالد', nameEn:'Khaled', titleAr:'خبير لحية', titleEn:'Beard Expert'},
+        {id:'b3', nameAr:'ياسر', nameEn:'Yasser', titleAr:'حلاق فاخر', titleEn:'Premium Barber'}
+      ],
+      slotsByBarber: {
+        b1:['09:00','09:30','10:00','11:00','13:30','14:00','15:00','16:00'],
+        b2:['10:00','10:30','11:30','12:00','14:30','15:00','17:00'],
+        b3:['09:30','10:30','12:30','13:00','16:30','18:00']
+      },
+      disabledSlots: new Set(['b1-0-11:00','b2-0-12:00','b3-0-16:30']),
+      bookings: [
+        {user:'محمد أحمد', barberId:'b2', dateOffset:0, slot:'10:30', status:'confirmed'},
+        {user:'سارة', barberId:'b1', dateOffset:0, slot:'13:30', status:'pending'},
+        {user:'Omar', barberId:'b3', dateOffset:1, slot:'12:30', status:'confirmed'}
+      ],
+      workingHoursByBarber: {
+        b1: [
+          {day:'Sunday', start:'09:00', end:'17:00'},
+          {day:'Monday', start:'09:00', end:'17:00'},
+          {day:'Tuesday', start:'10:00', end:'18:00'}
+        ],
+        b2: [
+          {day:'Sunday', start:'12:00', end:'20:00'},
+          {day:'Tuesday', start:'10:00', end:'18:00'},
+          {day:'Thursday', start:'11:00', end:'19:00'}
+        ],
+        b3: [
+          {day:'Monday', start:'09:30', end:'17:30'},
+          {day:'Wednesday', start:'09:00', end:'17:00'},
+          {day:'Friday', start:'10:00', end:'18:00'}
+        ]
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmtDate = (offset) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d;
+    };
+    const shortDate = (date, lang) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : 'en', {day:'numeric', month:'short'}).format(date);
+    const dayName = (date, lang) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : 'en', {weekday:'short'}).format(date);
+    const barberName = (barber) => state.lang === 'ar' ? barber.nameAr : barber.nameEn;
+    const barberTitle = (barber) => state.lang === 'ar' ? barber.titleAr : barber.titleEn;
+    const t = (key) => i18n[state.lang][key];
+
+    function setText() {
+      const dict = i18n[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = dict.dir;
+      $('brandTitle').textContent = dict.title;
+      $('brandSubtitle').textContent = dict.subtitle;
+      $('authTitle').textContent = dict.authTitle;
+      $('authText').textContent = dict.authText;
+      $('loginTab').textContent = dict.login;
+      $('signupTab').textContent = dict.signup;
+      $('loginBtn').textContent = dict.previewLogin;
+      $('signupBtn').textContent = dict.previewSignup;
+      $('homeTitle').textContent = dict.homeTitle;
+      $('homeText').textContent = dict.homeText;
+      $('barberTitle').textContent = dict.barberTitle;
+      $('dateTitle').textContent = dict.dateTitle;
+      $('slotTitle').textContent = dict.slotTitle;
+      $('confirmHint').textContent = dict.confirmHint;
+      $('confirmBookingBtn').textContent = dict.confirm;
+      $('myBookingsTitle').textContent = dict.myBookings;
+      $('adminTitle').textContent = dict.adminTitle;
+      $('adminText').textContent = dict.adminText;
+      $('workingHoursTitle').textContent = dict.workingHours;
+      $('manageSlotsTitle').textContent = dict.manageSlots;
+      $('allBookingsTitle').textContent = dict.allBookings;
+      $('metric1Label').textContent = dict.bookingsToday;
+      $('metric2Label').textContent = dict.slotsToday;
+      $('adminBarberProfileTitle').textContent = dict.adminBarberProfileTitle;
+      $('regenBtn').textContent = dict.regenerate;
+      $('navHome').textContent = dict.home;
+      $('navBookings').textContent = dict.bookings;
+      $('navLogout').textContent = dict.logout;
+      $('langToggle').textContent = state.lang.toUpperCase();
+    }
+
+    function renderBarbers() {
+      $('barberList').innerHTML = state.barbers.map(barber => `
+        <div class="barber ${state.selectedBarber === barber.id ? 'active' : ''}" data-barber="${barber.id}">
+          <strong>${barberName(barber)}</strong>
+          <div style="margin-top:8px"><small>${barberTitle(barber)}</small></div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminBarbers() {
+      $('adminBarberList').innerHTML = state.barbers.map(barber => `
+        <div class="barber ${state.selectedBarber === barber.id ? 'active' : ''}" data-admin-barber="${barber.id}">
+          <strong>${barberName(barber)}</strong>
+          <div style="margin-top:8px"><small>${barberTitle(barber)}</small></div>
+        </div>
+      `).join('');
+    }
+
+    function renderDates() {
+      $('dateList').innerHTML = Array.from({length:7}).map((_,index) => {
+        const date = fmtDate(index);
+        return `
+          <div class="date-card ${state.selectedDate === index ? 'active' : ''}" data-date="${index}">
+            <div><strong>${shortDate(date,state.lang)}</strong></div>
+            <small>${dayName(date,state.lang)}</small>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSlots() {
+      const slots = state.slotsByBarber[state.selectedBarber] || [];
+      $('slotGrid').innerHTML = slots.map(slot => {
+        const key = `${state.selectedBarber}-${state.selectedDate}-${slot}`;
+        const booked = state.bookings.some(b => b.barberId === state.selectedBarber && b.dateOffset === state.selectedDate && b.slot === slot && b.status !== 'cancelled');
+        const disabled = booked || state.disabledSlots.has(key);
+        return `
+          <div class="slot ${state.selectedSlot === slot ? 'active' : ''} ${disabled ? 'disabled' : ''}" data-slot="${slot}">
+            <strong>${slot}</strong><br><small>${disabled ? t('disabled') : t('enabled')}</small>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderConfirm() {
+      const existing = document.getElementById('onePerDayWarning');
+      if (existing) existing.remove();
+      const barber = state.barbers.find(b => b.id === state.selectedBarber);
+      if (!barber || !state.selectedSlot) {
+        $('confirmSummary').textContent = t('chooseFirst');
+        $('confirmBookingBtn').disabled = true;
+        return;
+      }
+      const date = fmtDate(state.selectedDate);
+      const hasActiveSameDay = state.bookings.some(booking =>
+        (booking.user === 'محمد أحمد' || booking.user === 'Mohamed Ahmad') &&
+        booking.dateOffset === state.selectedDate &&
+        booking.status !== 'cancelled'
+      );
+      $('confirmSummary').textContent = `${barberName(barber)} • ${shortDate(date,state.lang)} • ${state.selectedSlot}`;
+      $('confirmBookingBtn').disabled = hasActiveSameDay;
+      if (hasActiveSameDay) {
+        const warning = document.createElement('div');
+        warning.id = 'onePerDayWarning';
+        warning.className = 'warning';
+        warning.textContent = t('onePerDay');
+        $('confirmCard').appendChild(warning);
+      }
+    }
+
+    function renderMyBookings() {
+      const items = state.bookings.filter(b => b.user === 'محمد أحمد' || b.user === 'Mohamed Ahmad');
+      $('myBookingsList').innerHTML = items.map((booking,index) => {
+        const barber = state.barbers.find(b => b.id === booking.barberId);
+        return `
+          <div class="booking">
+            <h4>${barberName(barber)}</h4>
+            <p>${shortDate(fmtDate(booking.dateOffset),state.lang)} • ${booking.slot}</p>
+            <span class="badge ${booking.status}">${t(booking.status)}</span>
+            ${booking.status !== 'cancelled' ? `<button class="action" style="margin-top:10px" data-cancel="${index}">${t('cancelled')}</button>` : ''}
+          </div>
+        `;
+      }).join('') || `<div class="card"><span class="muted">No bookings yet</span></div>`;
+    }
+
+    function renderAdmin() {
+      $('metricBookings').textContent = String(state.bookings.filter(b => b.barberId === state.selectedBarber && b.dateOffset === 0 && b.status !== 'cancelled').length);
+      const totalSlots = state.slotsByBarber[state.selectedBarber].length;
+      const unavailable = state.bookings.filter(b => b.barberId === state.selectedBarber && b.dateOffset === 0 && b.status !== 'cancelled').length;
+      $('metricSlots').textContent = String(totalSlots - unavailable);
+      const hours = state.workingHoursByBarber[state.selectedBarber] || [];
+      $('workingHoursList').innerHTML = hours.map(h => `
+        <div class="booking">
+          <strong>${h.day}</strong>
+          <p>${h.start} - ${h.end}</p>
+        </div>
+      `).join('');
+      $('adminSlotList').innerHTML = state.slotsByBarber[state.selectedBarber].map(slot => {
+        const key = `${state.selectedBarber}-0-${slot}`;
+        const disabled = state.disabledSlots.has(key);
+        return `
+          <div class="booking">
+            <strong>${slot}</strong>
+            <p>${disabled ? t('disabled') : t('enabled')}</p>
+            <button class="action ${disabled ? '' : 'primary'}" data-toggle-slot="${slot}">
+              ${disabled ? t('enabled') : t('disabled')}
+            </button>
+          </div>
+        `;
+      }).join('');
+      $('adminBookingsList').innerHTML = state.bookings.map((booking, index) => ({booking, index})).filter(item => item.booking.barberId === state.selectedBarber).map(({booking, index}) => {
+        const barber = state.barbers.find(b => b.id === booking.barberId);
+        return `
+          <div class="booking">
+            <h4>${booking.user}</h4>
+            <p>${barberName(barber)} • ${shortDate(fmtDate(booking.dateOffset),state.lang)} • ${booking.slot}</p>
+            <span class="badge ${booking.status}">${t(booking.status)}</span>
+            ${booking.status !== 'cancelled' ? `<button class="action" style="margin-top:10px" data-admin-cancel="${index}">${t('cancelled')}</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAuthTab() {
+      const login = state.authTab === 'login';
+      $('loginPanel').classList.toggle('hidden', !login);
+      $('signupPanel').classList.toggle('hidden', login);
+      document.querySelectorAll('[data-auth-tab]').forEach(el => {
+        el.classList.toggle('active', el.dataset.authTab === state.authTab);
+      });
+    }
+
+    function showScreen() {
+      ['authScreen','userScreen','adminScreen'].forEach(id => $(id).classList.remove('active'));
+      $('userNav').classList.add('hidden');
+      if (state.mode === 'auth') $('authScreen').classList.add('active');
+      if (state.mode === 'user') {
+        $('userScreen').classList.add('active');
+        $('userNav').classList.remove('hidden');
+      }
+      if (state.mode === 'admin') $('adminScreen').classList.add('active');
+      document.querySelectorAll('[data-role-switch]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.roleSwitch === state.role);
+      });
+    }
+
+    function render() {
+      setText();
+      renderAuthTab();
+      renderBarbers();
+      renderAdminBarbers();
+      renderDates();
+      renderSlots();
+      renderConfirm();
+      renderMyBookings();
+      renderAdmin();
+      showScreen();
+    }
+
+    document.addEventListener('click', (e) => {
+      const authTab = e.target.closest('[data-auth-tab]');
+      if (authTab) {
+        state.authTab = authTab.dataset.authTab;
+        render();
+      }
+      const roleSwitch = e.target.closest('[data-role-switch]');
+      if (roleSwitch) {
+        state.role = roleSwitch.dataset.roleSwitch;
+        state.mode = state.role === 'admin' ? 'admin' : 'auth';
+        render();
+      }
+      const barber = e.target.closest('[data-barber]');
+      if (barber) {
+        state.selectedBarber = barber.dataset.barber;
+        state.selectedSlot = null;
+        render();
+      }
+      const adminBarber = e.target.closest('[data-admin-barber]');
+      if (adminBarber) {
+        state.selectedBarber = adminBarber.dataset.adminBarber;
+        render();
+      }
+      const date = e.target.closest('[data-date]');
+      if (date) {
+        state.selectedDate = Number(date.dataset.date);
+        state.selectedSlot = null;
+        render();
+      }
+      const slot = e.target.closest('[data-slot]');
+      if (slot && !slot.classList.contains('disabled')) {
+        state.selectedSlot = slot.dataset.slot;
+        render();
+      }
+      const cancel = e.target.closest('[data-cancel]');
+      if (cancel) {
+        const own = state.bookings.filter(b => b.user === 'محمد أحمد' || b.user === 'Mohamed Ahmad');
+        const booking = own[Number(cancel.dataset.cancel)];
+        const original = state.bookings.find(b => b === booking);
+        if (original) original.status = 'cancelled';
+        render();
+      }
+      const adminCancel = e.target.closest('[data-admin-cancel]');
+      if (adminCancel) {
+        state.bookings[Number(adminCancel.dataset.adminCancel)].status = 'cancelled';
+        render();
+      }
+      const toggleSlot = e.target.closest('[data-toggle-slot]');
+      if (toggleSlot) {
+        const key = `${state.selectedBarber}-0-${toggleSlot.dataset.toggleSlot}`;
+        if (state.disabledSlots.has(key)) state.disabledSlots.delete(key); else state.disabledSlots.add(key);
+        render();
+      }
+    });
+
+    $('langToggle').addEventListener('click', () => {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      render();
+    });
+
+    $('loginBtn').addEventListener('click', () => {
+      state.mode = state.role === 'admin' ? 'admin' : 'user';
+      render();
+    });
+
+    $('signupBtn').addEventListener('click', () => {
+      state.mode = 'user';
+      render();
+    });
+
+    $('confirmBookingBtn').addEventListener('click', () => {
+      if (!state.selectedSlot) return;
+      const hasActiveSameDay = state.bookings.some(booking =>
+        (booking.user === 'محمد أحمد' || booking.user === 'Mohamed Ahmad') &&
+        booking.dateOffset === state.selectedDate &&
+        booking.status !== 'cancelled'
+      );
+      if (hasActiveSameDay) {
+        alert(t('onePerDay'));
+        return;
+      }
+      state.bookings.unshift({
+        user: state.lang === 'ar' ? 'محمد أحمد' : 'Mohamed Ahmad',
+        barberId: state.selectedBarber,
+        dateOffset: state.selectedDate,
+        slot: state.selectedSlot,
+        status: 'confirmed'
+      });
+      alert(t('booked'));
+      state.selectedSlot = null;
+      render();
+    });
+
+    $('regenBtn').addEventListener('click', () => {
+      alert(t('regenerate'));
+    });
+
+    $('navLogout').addEventListener('click', () => {
+      state.mode = 'auth';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
